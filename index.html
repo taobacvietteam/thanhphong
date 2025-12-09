@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Phong Profile | RunGod Partner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00f260;
+            --secondary-color: #0575e6;
+            --accent-color: #ff0055;
+            --text-color: #ffffff;
+            --card-bg: rgba(20, 20, 30, 0.6);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: #000;
+            /* Bạn nhớ thay ảnh nền 'nen.png' */
+            background: url('nen.png') no-repeat center center/cover; 
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        #canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        /* --- MÀN HÌNH CHỜ --- */
+        #landing-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100; background: rgba(0,0,0,0.95);
+            transition: opacity 1s ease;
+        }
+
+        .enter-btn {
+            padding: 20px 40px;
+            font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: bold;
+            color: var(--primary-color); background: rgba(0, 20, 0, 0.8);
+            border: 2px solid var(--primary-color); border-radius: 5px;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 3px;
+            box-shadow: 0 0 20px rgba(0, 242, 96, 0.3);
+            transition: 0.3s;
+            animation: pulseBtn 2s infinite;
+        }
+        @keyframes pulseBtn { 0% {box-shadow: 0 0 0 0 rgba(0,242,96,0.7);} 70% {box-shadow: 0 0 0 20px rgba(0,242,96,0);} 100% {box-shadow: 0 0 0 0 rgba(0,242,96,0);} }
+
+        #birthday-container {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center; z-index: 90;
+            width: 80%; max-width: 900px;
+            display: none; 
+        }
+
+        .glitch-text {
+            font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900;
+            color: #fff; text-transform: uppercase;
+            text-shadow: 2px 2px 0px var(--secondary-color), -2px -2px 0px var(--accent-color);
+            margin-bottom: 20px;
+        }
+
+        .message-box {
+            background: rgba(0, 20, 40, 0.7);
+            border: 1px solid var(--secondary-color);
+            padding: 30px; border-radius: 15px;
+            min-height: 180px; display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .typewriter {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.3rem; line-height: 1.6; color: #00f260;
+            text-shadow: 0 0 5px rgba(0, 242, 96, 0.8);
+        }
+
+        /* --- PHẦN CHÍNH --- */
+        #main-system {
+            display: none; width: 100%; min-height: 100vh;
+            padding: 80px 20px 50px;
+            position: relative; z-index: 10;
+            opacity: 0; transition: opacity 2s ease;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem; color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            display: inline-block; padding-bottom: 10px; margin-bottom: 30px;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .gallery-section { max-width: 1200px; margin: 0 auto 60px; }
+        .gallery-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;
+        }
+        .gallery-item {
+            height: 250px; border-radius: 10px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+            position: relative; cursor: pointer; transition: 0.4s;
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .gallery-item:hover { transform: scale(1.05); z-index: 2; border-color: var(--primary-color); box-shadow: 0 0 20px rgba(0,242,96,0.4); }
+        .gallery-item:hover img { transform: scale(1.1); }
+
+        .content-split {
+            display: flex; flex-wrap: wrap; gap: 40px;
+            max-width: 1200px; margin: 0 auto 60px;
+        }
+        .content-block {
+            flex: 1; min-width: 300px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px; padding: 30px;
+            backdrop-filter: blur(10px); transition: 0.3s;
+        }
+        .content-block:hover { border-color: var(--secondary-color); box-shadow: 0 0 30px rgba(5, 117, 230, 0.3); }
+
+        .fong-card { display: flex; align-items: center; gap: 20px; }
+        .fong-avatar {
+            width: 120px; height: 120px; border-radius: 50%;
+            border: 3px solid var(--accent-color);
+            object-fit: cover; background: #333;
+        }
+        .fong-stats h3 { font-family: 'Orbitron'; color: var(--accent-color); font-size: 1.5rem; margin-bottom: 10px; }
+        .stat-line { margin: 5px 0; font-family: 'Share Tech Mono'; color: #ccc; }
+        .stat-bar { height: 6px; background: #333; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+        .stat-fill { height: 100%; background: linear-gradient(90deg, var(--accent-color), purple); width: 0%; transition: width 1s 0.5s; }
+
+        /* --- STYLE CHO MINI GAME MỚI --- */
+        .game-showcase { text-align: center; }
+        .cyber-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* Lưới 4x4 */
+            gap: 10px;
+            max-width: 320px;
+            margin: 25px auto;
+        }
+        .cyber-cell {
+            aspect-ratio: 1;
+            background: rgba(255, 0, 85, 0.15); /* Màu đỏ mặc định (tắt) */
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Orbitron'; font-size: 1rem; color: var(--accent-color);
+            transition: all 0.2s ease-out;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2) inset;
+            position: relative; overflow: hidden;
+        }
+        .cyber-cell::before {
+            content: ''; position: absolute; top:0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+        .cyber-cell:hover::before { left: 100%; }
+        .cyber-cell:hover { box-shadow: 0 0 20px rgba(255, 0, 85, 0.6) inset; transform: scale(1.05); }
+
+        /* Trạng thái Active (Màu xanh - đã giải) */
+        .cyber-cell.active {
+            background: rgba(0, 242, 96, 0.2); 
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0 15px rgba(0, 242, 96, 0.5) inset;
+            text-shadow: 0 0 5px var(--primary-color);
+        }
+        .cyber-cell.active:hover { box-shadow: 0 0 25px rgba(0, 242, 96, 0.8) inset; }
+
+        .game-controls {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 20px; padding: 0 20px;
+            font-family: 'Orbitron'; font-size: 0.9rem;
+        }
+        #move-counter { color: #aaa; }
+        .reset-btn {
+            padding: 8px 20px; font-family: 'Orbitron'; font-weight: bold;
+            background: linear-gradient(90deg, var(--accent-color), #ff5e00);
+            color: #fff; border: none; border-radius: 30px; cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4); transition: 0.3s;
+        }
+        .reset-btn:hover { box-shadow: 0 0 30px rgba(255, 0, 85, 0.8); transform: scale(1.1); }
+        #game-message {
+            margin-top: 15px; min-height: 30px;
+            font-family: 'Share Tech Mono'; color: var(--primary-color); font-weight: bold;
+        }
+
+        /* --- LEADER LETTER & FOOTER --- */
+        .leader-letter {
+            max-width: 900px; margin: 0 auto;
+            background: rgba(0, 0, 0, 0.6);
+            border-left: 4px solid var(--primary-color);
+            padding: 40px; border-radius: 0 15px 15px 0;
+            position: relative;
+        }
+        .leader-letter::before {
+            content: '"'; font-family: 'Orbitron'; font-size: 5rem;
+            color: rgba(0, 242, 96, 0.2); position: absolute; top: 10px; left: 10px;
+        }
+        .letter-content {
+            font-size: 1.1rem; line-height: 1.8; font-style: italic; color: #eee;
+            margin-bottom: 20px; text-align: justify;
+        }
+        .signature { text-align: right; font-family: 'Orbitron'; color: var(--primary-color); }
+        .signature span { display: block; font-size: 0.9rem; color: #aaa; font-family: 'Poppins'; }
+        footer { margin-top: 50px; text-align: center; font-size: 0.9rem; color: #888; padding-bottom: 20px; }
+
+        @media (max-width: 768px) {
+            .glitch-text { font-size: 2rem; }
+            .content-split { flex-direction: column; }
+            .fong-card { flex-direction: column; text-align: center; }
+            .cyber-grid { max-width: 280px; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+    <audio id="bg-music" loop> <source src="tp.mp3" type="audio/mpeg"> </audio>
+
+    <div id="landing-screen">
+        <button class="enter-btn" onclick="startExperience()">Truy Cập Hồ Sơ [FONG]</button>
+    </div>
+
+    <div id="birthday-container">
+        <h1 class="glitch-text" id="main-title">LOADING...</h1>
+        <div class="message-box">
+            <div id="msg-content" class="typewriter"></div>
+        </div>
+    </div>
+
+    <div id="main-system">
+        
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 style="font-family:'Orbitron'; font-size: 2.5rem; color: #fff;">THANH PHONG PROFILE</h1>
+            <p style="color: var(--primary-color);">Image Partner • English Learner • RunGod Contributor</p>
+        </div>
+
+        <section class="gallery-section">
+            <h2 class="section-title">1. Khoảnh Khắc & Đam Mê</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item"><img src="1.jpg" alt="Phong 1" onerror="this.src='https://placehold.co/400x600/1a1a1a/FFF?text=IMG+1'"></div>
+                <div class="gallery-item"><img src="2.jpg" alt="Phong 2" onerror="this.src='https://placehold.co/400x600/2a2a2a/FFF?text=IMG+2'"></div>
+                <div class="gallery-item"><img src="3.jpg" alt="Phong 3" onerror="this.src='https://placehold.co/400x600/1a1a1a/FFF?text=IMG+3'"></div>
+                <div class="gallery-item"><img src="4.jpg" alt="Phong 4" onerror="this.src='https://placehold.co/400x600/2a2a2a/FFF?text=IMG+4'"></div>
+                <div class="gallery-item"><img src="5.jpg" alt="Phong 5" onerror="this.src='https://placehold.co/400x600/1a1a1a/FFF?text=IMG+5'"></div>
+            </div>
+        </section>
+
+        <div class="content-split">
+            <div class="content-block">
+                <h2 class="section-title">2. Nhân vật RunGod: FONG</h2>
+                <div class="fong-card">
+                    <img src="fong.png" alt="Character Fong" class="fong-avatar" onerror="this.src='https://placehold.co/200x200/ff0055/FFF?text=FONG'">
+                    <div class="fong-stats" style="width: 100%;">
+                        <h3>Class: IMAGE MASTER</h3>
+                        <div class="stat-line">Creativity <div class="stat-bar"><div class="stat-fill" style="width: 95%"></div></div></div>
+                        <div class="stat-line">English Skill <div class="stat-bar"><div class="stat-fill" style="width: 85%"></div></div></div>
+                        <div class="stat-line">Teamwork <div class="stat-bar"><div class="stat-fill" style="width: 100%"></div></div></div>
+                        <p style="margin-top: 15px; font-size: 0.9rem; color: #aaa;">"Người kiến tạo hình ảnh, mang linh hồn nghệ thuật vào thế giới RunGod."</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-block game-showcase">
+                <h2 class="section-title">3. Cyber Core Decryption</h2>
+                <p style="font-size: 0.9rem; color: #ccc; margin-bottom: 10px;">
+                    Nhiệm vụ: Kích hoạt toàn bộ lõi năng lượng sang màu xanh.
+                </p>
+                <p style="font-size: 0.8rem; color: var(--accent-color); font-style: italic;">
+                    *Cảnh báo: Quy luật tương tác cực khó. Chỉ dành cho IQ cao.
+                </p>
+
+                <div id="game-grid" class="cyber-grid"></div>
+
+                <div class="game-controls">
+                    <div id="move-counter">Moves: 0</div>
+                    <button class="reset-btn" onclick="resetGame()">RESET CORE</button>
+                </div>
+                <div id="game-message">Hệ thống đã sẵn sàng.</div>
+            </div>
+            </div>
+
+        <section class="leader-letter">
+            <h2 class="section-title" style="border-bottom: none; color: #fff;">4. Message from Leader</h2>
+            <div class="letter-content">
+                <p>
+                    "Gửi Phong, người anh em và đối tác chiến lược của RunGod.<br><br>
+                    Thay mặt toàn thể <strong>Táo Bắc Việt Team</strong>, mình xin gửi lời cảm ơn chân thành nhất đến bạn. Vai trò <em>đối tác hình ảnh</em> của Phong không chỉ giúp dự án có diện mạo chuyên nghiệp hơn mà còn truyền cảm hứng sáng tạo mạnh mẽ cho cả đội. <br><br>
+                    Việc bạn không ngừng nỗ lực trau dồi <strong>Tiếng Anh</strong> song song với công việc cho thấy một tinh thần cầu tiến đáng nể phục. Hãy tiếp tục giữ vững ngọn lửa đam mê này nhé. Chúc Phong tuổi mới sức khỏe dồi dào, tư duy sắc bén để cùng anh em đưa RunGod vươn tầm quốc tế. Happy Birthday, Bro!"
+                </p>
+            </div>
+            <div class="signature">
+                TRƯỞNG TEAM TÁO BẮC VIỆT
+                <span>Founder RunGod Project</span>
+            </div>
+        </section>
+
+        <footer>
+            <p>© 2025 Designed for Ngo Thanh Phong. Powered by Táo Bắc Việt Team.</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- TIMELINE LỜI CHÚC ---
+        const wishes = [
+            { title: "INITIALIZING...", text: "Đang tải hồ sơ nhân sự cấp cao...<br>ID: NGÔ THANH PHONG (FONG).<br>Vai trò: Image Partner.", delay: 4000 },
+            { title: "HAPPY BIRTHDAY", text: "Chúc mừng sinh nhật Phong!<br>Một đối tác đáng tin cậy của Táo Bắc Việt Team.<br>Hôm nay là ngày vinh danh những nỗ lực của bạn.", delay: 6000 },
+            { title: "LEVEL UP", text: "Tuổi mới - Kỹ năng mới.<br>Chúc trình độ Tiếng Anh của bạn phát triển hơn ,<br>Tư duy toán học ngày càng đỉnh cao.", delay: 5000 },
+            { title: "WELCOME", text: "Chào mừng đến với hồ sơ cá nhân của bạn.<br>Hãy cùng nhìn lại hành trình và mục tiêu phía trước.<br>Access Granted!", delay: 3000 }
+        ];
+
+        let currentWish = 0;
+        const msgEl = document.getElementById('msg-content');
+        const titleEl = document.getElementById('main-title');
+        const container = document.getElementById('birthday-container');
+        const mainSystem = document.getElementById('main-system');
+
+        function typeWriter(text, i, cb) {
+            if (i < text.length) {
+                if (text.substring(i, i+4) === "<br>") { msgEl.innerHTML += "<br>"; i+=3; }
+                else { msgEl.innerHTML += text.charAt(i); }
+                setTimeout(() => typeWriter(text, i+1, cb), 40);
+            } else if (cb) setTimeout(cb, 1000);
+        }
+
+        function runSequence() {
+            if (currentWish >= wishes.length) {
+                container.style.opacity = '0';
+                setTimeout(() => {
+                    container.style.display = 'none';
+                    mainSystem.style.display = 'block';
+                    setTimeout(() => {
+                        mainSystem.style.opacity = '1';
+                        // KÍCH HOẠT GAME KHI VÀO MÀN HÌNH CHÍNH
+                        initGame(); 
+                    }, 100);
+                }, 1000);
+                return;
+            }
+            const w = wishes[currentWish];
+            titleEl.innerText = w.title;
+            titleEl.classList.remove('glitch-text'); void titleEl.offsetWidth; titleEl.classList.add('glitch-text');
+            msgEl.innerHTML = '';
+            
+            typeWriter(w.text, 0, () => {
+                setTimeout(() => {
+                    msgEl.style.opacity = '0';
+                    setTimeout(() => {
+                        currentWish++;
+                        msgEl.style.opacity = '1';
+                        runSequence();
+                    }, 1000);
+                }, w.delay);
+            });
+        }
+
+        function startExperience() {
+            document.getElementById('landing-screen').style.opacity = '0';
+            setTimeout(() => document.getElementById('landing-screen').style.display = 'none', 1000);
+            document.getElementById('bg-music').play().catch(()=>{});
+            isFireworksActive = true;
+            container.style.display = 'block';
+            setTimeout(runSequence, 1000);
+        }
+
+        // --- LOGIC GAME TRÍ TUỆ (MỚI THÊM) ---
+        const gridSize = 4; // Lưới 4x4
+        let gameState = [];
+        let moves = 0;
+        let gameActive = false;
+        const gridEl = document.getElementById('game-grid');
+        const moveEl = document.getElementById('move-counter');
+        const msgElGame = document.getElementById('game-message');
+
+        function initGame() {
+            gridEl.innerHTML = '';
+            gameState = Array(gridSize * gridSize).fill(0); // 0: Đỏ, 1: Xanh
+            moves = 0;
+            gameActive = true;
+            updateUI();
+            createGridCells();
+            // Xáo trộn bàn cờ để bắt đầu
+            scrambleBoard();
+        }
+
+        function createGridCells() {
+            for (let i = 0; i < gridSize * gridSize; i++) {
+                const cell = document.createElement('div');
+                cell.classList.add('cyber-cell');
+                // Thêm một vài ký tự trang trí ngẫu nhiên
+                cell.innerText = String.fromCharCode(65 + Math.floor(Math.random() * 26)); 
+                cell.addEventListener('click', () => handleCellClick(i));
+                gridEl.appendChild(cell);
+            }
+            renderBoard();
+        }
+
+        function handleCellClick(index) {
+            if (!gameActive) return;
+            moves++;
+            // Quy luật khó: Đổi màu cả hàng và cả cột của ô được chọn
+            togglePattern(index);
+            renderBoard();
+            checkWin();
+            updateUI();
+        }
+
+        function togglePattern(index) {
+            const row = Math.floor(index / gridSize);
+            const col = index % gridSize;
+
+            for (let i = 0; i < gridSize; i++) {
+                // Đổi màu hàng
+                toggleCell(row * gridSize + i);
+                // Đổi màu cột (tránh đổi lại ô chính giữa lần 2)
+                if ((i * gridSize + col) !== index) {
+                   toggleCell(i * gridSize + col);
+                }
+            }
+        }
+
+        function toggleCell(idx) {
+            if (idx >= 0 && idx < gridSize * gridSize) {
+                gameState[idx] = gameState[idx] === 0 ? 1 : 0;
+            }
+        }
+
+        function renderBoard() {
+            const cells = gridEl.children;
+            for (let i = 0; i < cells.length; i++) {
+                if (gameState[i] === 1) {
+                    cells[i].classList.add('active');
+                } else {
+                    cells[i].classList.remove('active');
+                }
+            }
+        }
+
+        function scrambleBoard() {
+            msgElGame.innerText = "Đang xáo trộn dữ liệu lõi...";
+            // Giả lập click ngẫu nhiên để đảm bảo game luôn có thể giải được
+            let scrambles = 8 + Math.floor(Math.random() * 5);
+            for (let i = 0; i < scrambles; i++) {
+                const randomIdx = Math.floor(Math.random() * gridSize * gridSize);
+                togglePattern(randomIdx);
+            }
+            moves = 0;
+            setTimeout(() => {
+                 renderBoard();
+                 updateUI();
+                 msgElGame.innerText = "Hệ thống đã bị khóa. Hãy giải mã!";
+            }, 500);
+        }
+
+        function updateUI() {
+            moveEl.innerText = `Moves: ${moves}`;
+        }
+
+        function checkWin() {
+            const isWon = gameState.every(state => state === 1);
+            if (isWon) {
+                gameActive = false;
+                msgElGame.innerHTML = "<span style='color:#00f260'>CORE DECRYPTED!</span> IQ của bạn thật đáng nể!";
+                gridEl.style.pointerEvents = 'none'; // Khóa bàn cờ
+            } else {
+                 msgElGame.innerText = "Đang phân tích...";
+            }
+        }
+
+        function resetGame() {
+            gridEl.style.pointerEvents = 'auto';
+            msgElGame.innerText = "Đang tái khởi động hệ thống...";
+            setTimeout(initGame, 500);
+        }
+
+        // --- PHÁO HOA (GIỮ NGUYÊN) ---
+        const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
+        let cw = window.innerWidth, ch = window.innerHeight;
+        canvas.width = cw; canvas.height = ch;
+        let fireworks = [], particles = [], hue = 120, timerTick = 0, isFireworksActive = false;
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        class Firework {
+            constructor(sx, sy, tx, ty) { this.x=sx;this.y=sy;this.sx=sx;this.sy=sy;this.tx=tx;this.ty=ty;this.dist=Math.sqrt(Math.pow(tx-sx,2)+Math.pow(ty-sy,2));this.travel=0;this.coords=[];let c=3;while(c--)this.coords.push([this.x,this.y]);this.ang=Math.atan2(ty-sy,tx-sx);this.sp=2;this.acc=1.05;this.bright=random(50,70); }
+            update(i) { this.coords.pop();this.coords.unshift([this.x,this.y]);this.sp*=this.acc;let vx=Math.cos(this.ang)*this.sp,vy=Math.sin(this.ang)*this.sp;this.travel=Math.sqrt(Math.pow(this.sx-this.x,2)+Math.pow(this.sy-this.y,2));if(this.travel>=this.dist){createParticles(this.tx,this.ty);fireworks.splice(i,1);}else{this.x+=vx;this.y+=vy;} }
+            draw() { ctx.beginPath();ctx.moveTo(this.coords[this.coords.length-1][0],this.coords[this.coords.length-1][1]);ctx.lineTo(this.x,this.y);ctx.strokeStyle='hsl('+hue+',100%,'+this.bright+'%)';ctx.stroke(); }
+        }
+        class Particle {
+            constructor(x, y) { this.x=x;this.y=y;this.coords=[];let c=5;while(c--)this.coords.push([this.x,this.y]);this.ang=random(0,Math.PI*2);this.sp=random(1,10);this.fric=0.95;this.grav=1;this.hue=random(hue-20,hue+20);this.bright=random(50,80);this.alpha=1;this.decay=random(0.015,0.03); }
+            update(i) { this.coords.pop();this.coords.unshift([this.x,this.y]);this.sp*=this.fric;this.x+=Math.cos(this.ang)*this.sp;this.y+=Math.sin(this.ang)*this.sp+this.grav;this.alpha-=this.decay;if(this.alpha<=this.decay)particles.splice(i,1); }
+            draw() { ctx.beginPath();ctx.moveTo(this.coords[this.coords.length-1][0],this.coords[this.coords.length-1][1]);ctx.lineTo(this.x,this.y);ctx.strokeStyle='hsla('+this.hue+',100%,'+this.bright+'%,'+this.alpha+')';ctx.stroke(); }
+        }
+        function createParticles(x, y) { let c=30; while(c--) particles.push(new Particle(x, y)); }
+        function loop() {
+            requestAnimationFrame(loop); hue+=0.5;
+            ctx.globalCompositeOperation='destination-out'; ctx.fillStyle='rgba(0,0,0,0.5)'; ctx.fillRect(0,0,cw,ch);
+            ctx.globalCompositeOperation='lighter';
+            let i=fireworks.length; while(i--) { fireworks[i].draw(); fireworks[i].update(i); }
+            let j=particles.length; while(j--) { particles[j].draw(); particles[j].update(j); }
+            if(isFireworksActive) { if(timerTick>=40) { fireworks.push(new Firework(cw/2,ch,random(0,cw),random(0,ch/2))); timerTick=0; } else timerTick++; }
+        }
+        window.onload=loop;
+        window.onresize=function(){cw=window.innerWidth;ch=window.innerHeight;canvas.width=cw;canvas.height=ch;};
+    </script>
+</body>
+</html>
